@@ -19,6 +19,7 @@
     "java": ">=25",
     "fabric-language-kotlin": ">=1.14.1+kotlin.2.4.20",
     "oneconfig": ">=${oneconfig_version}",
-    "oneconfigv1": ">=${oneconfig_version}"
+    "oneconfigv1": ">=${oneconfig_version}",
+    "polycompose": ">=${polycompose_version}"
   }
 }
