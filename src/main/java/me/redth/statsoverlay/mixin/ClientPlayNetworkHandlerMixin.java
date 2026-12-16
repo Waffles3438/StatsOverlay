@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Hands chat that came from the server to StatsOverlay. Messages other mods print locally
- * (such as Additional's /bw output) never pass through here, so they can't be mistaken
+ * (such as the /bw output) never pass through here, so they can't be mistaken
  * for players chatting.
  */
 @Mixin(ClientPlayNetworkHandler.class)

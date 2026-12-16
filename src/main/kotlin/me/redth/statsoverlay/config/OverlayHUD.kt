@@ -52,14 +52,36 @@ class OverlayHUD : LegacyHud("statsoverlay-overlay", "StatsOverlay", Category.IN
         }
     }
 
+    // The background's rectangles, kept until its size, radius or border changes,
+    // so a frame only draws them instead of working the rounded corners out again.
+    @Transient
+    private var backgroundKey = 0L
+    @Transient
+    private var backgroundRects = IntArray(0)
+
     private fun drawBackground() {
         val border = borderThickness
         val radius = if (ModConfig.overlayRounded) ModConfig.overlayCornerRadius.coerceIn(0, 32) else 0
+        val w = width.toInt()
+        val h = height.toInt()
+        // Each part fits in 16 bits: widths and heights are far below 65536, radius <= 32, border <= 10.
+        val key = (w.toLong() shl 48) or (h.toLong() shl 32) or (radius.toLong() shl 16) or border.toLong()
+        if (key != backgroundKey || backgroundRects.isEmpty()) {
+            val rects = ArrayList<Int>()
+            HudBackground.draw(w, h, radius, border) { left, top, right, bottom, outline ->
+                rects += left; rects += top; rects += right; rects += bottom; rects += if (outline) 1 else 0
+            }
+            backgroundRects = rects.toIntArray()
+            backgroundKey = key
+        }
         val backgroundColor = ModConfig.overlayBackgroundColor.argb
         val borderColor = ModConfig.overlayBorderColor.argb
         // Separate fill and border spans keep translucent colors from layering over each other.
-        HudBackground.draw(width.toInt(), height.toInt(), radius, border) { left, top, right, bottom, outline ->
-            GuiElement.fill(left, top, right, bottom, if (outline) borderColor else backgroundColor)
+        val rects = backgroundRects
+        var i = 0
+        while (i < rects.size) {
+            GuiElement.fill(rects[i], rects[i + 1], rects[i + 2], rects[i + 3], if (rects[i + 4] == 1) borderColor else backgroundColor)
+            i += 5
         }
     }
 

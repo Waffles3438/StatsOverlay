@@ -63,7 +63,9 @@ class Nicked(
 class Loaded(
     override val name: String,
     private val stats: PlayerObject,
-) : Row, Comparable<Loaded> {
+    /** For a denicked player, the real name whose stats these are; [name] stays the nick. */
+    val realName: String? = null,
+) : Row {
     private val map: Map<Column, ColoredText> = mapOf(
         Column.STAR to BedwarsPrestige.getPrefix(stats.stars),
         Column.WINS to format(stats.wins, 10000),
@@ -78,24 +80,29 @@ class Loaded(
     )
 
     override fun getText(column: Column) = when (column) {
-        Column.NAME -> getFormattedName()
+        Column.NAME -> when (realName) {
+            null -> getFormattedName()
+            // A denicked player: the nick keeps its team color, followed by the real name.
+            else -> ColoredText(getFormattedName().text + " §7($realName)", alignment = Alignment.LEFT)
+        }
         else -> map[column] ?: ColoredText.UNKNOWN
     }
 
-    override fun compareTo(other: Loaded) = getComparator().compare(this, other)
-
-    private fun getComparator(): Comparator<Loaded> = when (ModConfig.getComparing()) {
-        Column.STAR -> compareByDescending { it.stats.stars }
-        Column.FINAL_KILLS -> compareByDescending { it.stats.finalKills }
-        Column.FKDR -> compareByDescending { it.stats.fkdr }
-        Column.WINS -> compareByDescending { it.stats.wins }
-        Column.WLR -> compareByDescending { it.stats.wlr }
-        Column.KILLS -> compareByDescending { it.stats.kills }
-        Column.KDR -> compareByDescending { it.stats.kdr }
-        Column.BEDS_BROKEN -> compareByDescending { it.stats.bedsBroken }
-        Column.BBLR -> compareByDescending { it.stats.bblr }
-        Column.WINSTREAK -> compareByDescending { it.stats.winstreak }
-        else -> compareByDescending { it.stats.stars }
+    companion object {
+        /** Highest first by the chosen column. */
+        fun statComparator(column: Column): Comparator<Loaded> = when (column) {
+            Column.STAR -> compareByDescending { it.stats.stars }
+            Column.FINAL_KILLS -> compareByDescending { it.stats.finalKills }
+            Column.FKDR -> compareByDescending { it.stats.fkdr }
+            Column.WINS -> compareByDescending { it.stats.wins }
+            Column.WLR -> compareByDescending { it.stats.wlr }
+            Column.KILLS -> compareByDescending { it.stats.kills }
+            Column.KDR -> compareByDescending { it.stats.kdr }
+            Column.BEDS_BROKEN -> compareByDescending { it.stats.bedsBroken }
+            Column.BBLR -> compareByDescending { it.stats.bblr }
+            Column.WINSTREAK -> compareByDescending { it.stats.winstreak }
+            else -> compareByDescending { it.stats.stars }
+        }
     }
 }
 
@@ -123,9 +130,13 @@ private fun Row.order() = when (this) {
     is Loading -> 2
 }
 
-object RowComparator : Comparator<Row> {
-    override fun compare(o1: Row, o2: Row): Int = when {
-        o1 is Loaded && o2 is Loaded -> o1.compareTo(o2)
-        else -> o1.order() - o2.order()
+/** Nicked rows first, then loaded rows by [column], then rows still loading. Build once per sort. */
+fun rowComparator(column: Column): Comparator<Row> {
+    val byStat = Loaded.statComparator(column)
+    return Comparator { o1, o2 ->
+        when {
+            o1 is Loaded && o2 is Loaded -> byStat.compare(o1, o2)
+            else -> o1.order() - o2.order()
+        }
     }
 }

@@ -3,7 +3,7 @@
   "id": "statsoverlay",
   "version": "${version}",
   "name": "StatsOverlay",
-  "description": "Configurable Hypixel Bedwars stats overlay.",
+  "description": "Configurable Hypixel Bedwars stats overlay with /bw and /d stats commands and denicking.",
   "authors": ["Redth"],
   "environment": "client",
   "entrypoints": {

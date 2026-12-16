@@ -3,8 +3,11 @@ package me.redth.statsoverlay
 import com.mojang.authlib.GameProfile
 import me.redth.statsoverlay.config.ModConfig
 import me.redth.statsoverlay.data.FetchQueue
+import me.redth.statsoverlay.denick.Denicker
+import me.redth.statsoverlay.util.PlayerDataCache
 import me.redth.statsoverlay.util.mc
 import net.hypixel.data.type.GameType
+import net.minecraft.client.network.PlayerInfo
 import org.polyfrost.oneconfig.api.event.v1.events.HypixelLocationEvent
 import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
 import org.polyfrost.oneconfig.api.event.v1.events.WorldEvent
@@ -16,6 +19,7 @@ object EventListener {
     private var keyHeld = false
     private var keyToggled = false
     private val players = mutableMapOf<UUID, GameProfile>()
+    private var cacheCleanupTicks = 0
 
     fun shouldShow() = mc.world != null && isInAllowedArea() &&
         if (ModConfig.toggleKeyBind) keyToggled else keyHeld
@@ -31,24 +35,50 @@ object EventListener {
     // This also picks up players already present when "show anywhere" is enabled.
     @Subscribe
     fun onTick(event: TickEvent.End) {
+        // Drop expired players about once a minute even when nothing reads the cache.
+        if (++cacheCleanupTicks >= 1200) {
+            cacheCleanupTicks = 0
+            PlayerDataCache.INSTANCE.cleanUp()
+        }
         if (!isInAllowedArea()) {
             clearPlayers()
             return
         }
-        val current = mc.networkHandler?.onlinePlayers?.map { it.profile }
-            ?.filter { it.id != null && it.id.version() != 2 }
-            ?.associateBy { it.id } ?: emptyMap()
-        for ((id, profile) in players) {
-            if (id !in current) FetchQueue.remove(profile)
+        val online = mc.networkHandler?.onlinePlayers ?: emptyList()
+        if (!tabListMatches(online)) {
+            val current = online.map { it.profile }
+                .filter { it.id != null && it.id.version() != 2 }
+                .associateBy { it.id }
+            for ((id, profile) in players) {
+                if (id !in current) FetchQueue.remove(profile)
+            }
+            for ((id, profile) in current) {
+                if (id !in players) FetchQueue.add(profile)
+            }
+            players.clear()
+            players.putAll(current)
         }
-        for ((id, profile) in current) {
-            if (id !in players) FetchQueue.add(profile)
-        }
-        players.clear()
-        players.putAll(current)
         // Players who chatted in the pre-game lobby but left aren't in the real tab list,
         // and their leave message used a scrambled name, so drop them once the game starts.
-        if (pruneCountdown >= 0 && pruneCountdown-- == 0) FetchQueue.pruneChatAdded(players.keys)
+        if (pruneCountdown >= 0 && pruneCountdown-- == 0) {
+            FetchQueue.pruneChatAdded(players.keys)
+            // Once per game, now that the tab list holds real names and nicks' skins.
+            Denicker.INSTANCE.onGameStarted()
+        }
+    }
+
+    // True when the tab list holds exactly the tracked players with the same profile objects,
+    // so most ticks skip rebuilding the map. A rejoin under the same UUID gets a new profile.
+    private fun tabListMatches(online: Collection<PlayerInfo>): Boolean {
+        var count = 0
+        for (info in online) {
+            val profile = info.profile
+            val id = profile.id ?: continue
+            if (id.version() == 2) continue
+            if (players[id] !== profile) return false
+            count++
+        }
+        return count == players.size
     }
 
     @Subscribe
@@ -60,6 +90,7 @@ object EventListener {
     private fun reset() {
         clearPlayers()
         wasInBedwars = false
+        Denicker.INSTANCE.onWorldChange()
     }
 
     private fun clearPlayers() {
@@ -88,9 +119,12 @@ object EventListener {
 
     // In the pre-game lobby, Hypixel hides tab names, but chat still shows the real name.
     // Called by ClientPlayNetworkHandlerMixin with server chat only (colors stripped), so
-    // lines other mods print locally, like Additional's "FKDR: 3.2", aren't read as players.
+    // lines printed locally, like /bw's "FKDR: 3.2", aren't read as players.
     fun onServerChat(message: String) {
-        if (!wasInBedwars || gameStarted) return
+        if (!wasInBedwars) return
+        // Numbered finals and beds, also after a rejoin, when the start message was missed.
+        Denicker.INSTANCE.onServerChat(message)
+        if (gameStarted) return
         if (message.trim() == GAME_START_MESSAGE) {
             gameStarted = true
             pruneCountdown = 40 // ~2s for the tab list to update

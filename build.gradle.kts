@@ -35,7 +35,8 @@ dependencies {
 
     // API modules for compilation; the distributed bootstrap supplies them in-game.
     modCompileOnly("org.polyfrost.oneconfig:1.8.9-ornithe:$oneconfigApiVersion") { isTransitive = false }
-    listOf("config", "config-impl", "events", "hud", "ui", "utils").forEach {
+    // There is no 1.9.x "commands" module: CommandManager ships in the 1.8.9-ornithe artifact above.
+    listOf("config", "config-impl", "events", "hud", "notifications", "ui", "utils").forEach {
         compileOnly("org.polyfrost.oneconfig:$it:$oneconfigApiVersion") { isTransitive = false }
     }
     // OneConfig 1.9 moved its Compose types (such as PolyColor) into the separate PolyCompose mod.

@@ -1,5 +1,7 @@
 package me.redth.statsoverlay
 
+import me.redth.statsoverlay.command.DenickCommand
+import me.redth.statsoverlay.command.StatsCommands
 import me.redth.statsoverlay.config.ModConfig
 import me.redth.statsoverlay.config.OverlayHUD
 import net.fabricmc.api.ClientModInitializer
@@ -16,5 +18,7 @@ object StatsOverlay : ClientModInitializer {
         HypixelUtils.getLocation()
         EventManager.INSTANCE.register(EventListener)
         HudManager.register(OverlayHUD(), MODID)
+        StatsCommands.register()
+        DenickCommand.register()
     }
 }

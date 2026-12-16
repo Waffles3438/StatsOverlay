@@ -5,6 +5,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.*
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.hud.v1.HudManager
+import org.polyfrost.oneconfig.api.notifications.v1.Notifications
 import me.redth.statsoverlay.StatsOverlay
 import me.redth.statsoverlay.data.Column
 import me.redth.statsoverlay.util.HypixelAPI
@@ -99,10 +100,43 @@ object ModConfig : Config(StatsOverlay.MODID, StatsOverlay.NAME, Category.HYPIXE
     @Text(title = "API Key", category = "API")
     var hypixelApiKey = ""
 
-    @Button(title = "Clear cache", category = "Debug", text = "Clear")
+    // One cache serves the overlay, /bw and /d.
+    @Button(
+        title = "Clear cache",
+        description = "Stats expire after 5 minutes and refresh on the next lookup.",
+        category = "Stat Checking",
+        text = "Clear",
+    )
     fun clearCache() {
         HypixelAPI.clearCache()
+        Notifications.info(StatsOverlay.NAME, "Cleared player cache", 3000L)
     }
+
+    @Switch(
+        title = "Skin denick at game start",
+        category = "Denick",
+        description = "Once per game, checks nicked players' skins and alerts in chat when one reveals a real name.",
+    )
+    var autoSkinDenick = true
+
+    @Switch(
+        title = "Number denick",
+        category = "Denick",
+        description = "Looks up nicked players' final kill and bed numbers on Aurora. Off without an Aurora API key.",
+    )
+    var numberDenick = true
+
+    @Text(title = "Aurora API key", category = "Denick")
+    var auroraApiKey = ""
+
+    @Slider(title = "Finals range", category = "Denick", min = 0f, max = 100f, step = 1f)
+    var finalsRange = 10
+
+    @Slider(title = "Beds range", category = "Denick", min = 0f, max = 50f, step = 1f)
+    var bedsRange = 5
+
+    @Slider(title = "Max results", category = "Denick", min = 1f, max = 50f, step = 1f)
+    var maxResults = 10
 
     fun shouldShow(column: Column): Boolean = when (column) {
         Column.STAR, Column.NAME -> true

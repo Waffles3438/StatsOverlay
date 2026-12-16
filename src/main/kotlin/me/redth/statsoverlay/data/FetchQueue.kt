@@ -2,6 +2,7 @@ package me.redth.statsoverlay.data
 
 import com.mojang.authlib.GameProfile
 import me.redth.statsoverlay.config.ModConfig
+import me.redth.statsoverlay.denick.Denicker
 import me.redth.statsoverlay.util.HypixelAPI
 import me.redth.statsoverlay.util.MojangAPI
 import me.redth.statsoverlay.util.Achievements
@@ -14,7 +15,8 @@ import java.util.concurrent.Executors
 import kotlin.math.max
 
 object FetchQueue {
-    private val executor = Executors.newFixedThreadPool(3)
+    // Up to 8 players load at once, so a 16-player lobby takes about two rounds of requests.
+    private val executor = Executors.newFixedThreadPool(8)
     private val map = ConcurrentHashMap<UUID, Row>()
 
     fun add(profile: GameProfile) {
@@ -97,6 +99,31 @@ object FetchQueue {
             null -> Nicked(row.name)
             else -> Loaded(row.name, stats)
         }
+        // A nick denicked earlier (or while this request ran) shows the real player's stats.
+        if (response.player == null) showRealNameIfKnown(row.name)
+    }
+
+    private fun showRealNameIfKnown(nick: String) {
+        Denicker.INSTANCE.realName(nick)?.let { showRealName(nick, it) }
+    }
+
+    /**
+     * Replaces a nick's row with the real player's stats, keeping the nick for team colors.
+     * Safe from any thread.
+     */
+    fun showRealName(nick: String, realName: String) {
+        val gen = generation
+        executor.submit {
+            val uuid = MojangAPI.getUuid(realName) ?: return@submit
+            val stats = HypixelAPI.getStatsOrCached(uuid)?.player ?: return@submit
+            if (gen != generation) return@submit
+            for ((key, row) in map) {
+                if (row.name.equals(nick, ignoreCase = true) && !(row is Loaded && row.realName != null)) {
+                    if (row is Loading) row.cancel()
+                    map[key] = Loaded(row.name, stats, realName)
+                }
+            }
+        }
     }
 
     fun makeGrid(preview: Boolean = false): CompiledGrid {
@@ -105,8 +132,7 @@ object FetchQueue {
         val result = buildList {
             add(shown.map { column -> ColoredText(column.label) })
             val rows = map.values.toList().ifEmpty { if (preview) previewRows else emptyList() }
-            rows
-                .sortedWith(getComparator())
+            sorted(rows)
                 .mapTo(this) { row ->
                     shown.map { column -> row.getText(column) }
                 }
@@ -136,8 +162,13 @@ object FetchQueue {
     }
 }
 
-private fun getComparator(): Comparator<Row> = when {
-    ModConfig.sortByTeams -> compareBy<Row> { row -> row.getTeamNameForSorting() }.thenComparing(RowComparator)
-    else -> RowComparator
+/** Same order as before: by team when enabled, then [rowComparator]. */
+private fun sorted(rows: List<Row>): List<Row> {
+    val byStat = rowComparator(ModConfig.getComparing())
+    if (!ModConfig.sortByTeams) return rows.sortedWith(byStat)
+    // One scoreboard lookup per row, rather than two per comparison.
+    return rows.map { it to it.getTeamNameForSorting() }
+        .sortedWith(compareBy<Pair<Row, String>> { it.second }.thenComparing({ it.first }, byStat))
+        .map { it.first }
 }
 
