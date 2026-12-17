@@ -41,7 +41,7 @@ public final class StatsProviderUtils {
     private static final String ABYSS_PLAYER_URL = "http://api.abyssoverlay.com/player?uuid=";
     private static final String ABYSS_GUILD_URL = "http://api.abyssoverlay.com/guild?uuid=";
     // Keyless, Hypixel-shaped and ~3 KB per player. Answers are cached for up to 10 minutes.
-    // It has no guild endpoint and omits Duels best_winstreak and the rank "prefix".
+    // It has no guild endpoint and omits Duels best_overall_winstreak and the rank "prefix".
     private static final String BORDIC_PLAYER_URL = "https://api.bordic.xyz/v3/cache/hypixel?uuid=";
     private static final String USER_AGENT = "node-ao/2.0.3";
     private static final Logger LOGGER = LogManager.getLogger("StatsOverlay");

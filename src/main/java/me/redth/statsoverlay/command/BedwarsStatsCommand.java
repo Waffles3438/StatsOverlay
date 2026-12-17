@@ -53,6 +53,7 @@ public class BedwarsStatsCommand {
                 "Wins: " + formatColors(bedwarsw, 20000),
                 "BBLR: " + formatColors(bedwarsbblr, 5),
                 "Beds: " + formatColors(bedwarsbb, 30000),
+                // -1 when the winstreak API is off. Shmeado's 0 is dropped while parsing, so a 0 here is real.
                 bedwarsws != -1 ? "Winstreak: " + bedwarsws : null,
                 "§9------------------------------------------"
         );

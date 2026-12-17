@@ -37,7 +37,7 @@ public final class PlayerJson {
             "wins_bedwars", "losses_bedwars", "beds_broken_bedwars", "beds_lost_bedwars", "winstreak");
     /** AbyssAPIUtils.parseDuelsPlayerData. */
     private static final Set<String> DUELS_FIELDS = Set.of(
-            "wins", "losses", "kills", "deaths", "current_winstreak", "best_winstreak");
+            "wins", "losses", "kills", "deaths", "current_winstreak", "best_overall_winstreak");
 
     private PlayerJson() {
     }

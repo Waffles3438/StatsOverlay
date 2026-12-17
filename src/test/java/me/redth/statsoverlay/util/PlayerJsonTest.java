@@ -23,7 +23,7 @@ public class PlayerJsonTest {
             + "\"beds_broken_bedwars\":900,\"beds_lost_bedwars\":450,\"winstreak\":7,"
             + "\"eight_one_wins_bedwars\":12,\"favourites_2\":\"a,b,c\",\"packages\":[\"x\",\"y\"]}";
     private static final String DUELS = "\"Duels\":{\"wins\":1500,\"losses\":500,\"kills\":1700,\"deaths\":600,"
-            + "\"current_winstreak\":3,\"best_winstreak\":40,\"uhc_duel_wins\":20}";
+            + "\"current_winstreak\":3,\"best_overall_winstreak\":40,\"uhc_duel_wins\":20}";
     private static final String PROFILE = "\"displayname\":\"Player\",\"newPackageRank\":\"MVP_PLUS\","
             + "\"rankPlusColor\":\"DARK_GREEN\",\"monthlyPackageRank\":\"SUPERSTAR\",\"monthlyRankColor\":\"AQUA\","
             + "\"networkExp\":12345678.5,\"karma\":99999,\"socialMedia\":{\"links\":{\"DISCORD\":\"x\"}}";

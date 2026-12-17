@@ -56,8 +56,10 @@ public class DuelsStatsCommand {
                 "KDR: " + formatColors(duelskdr, 10),
                 "Kills: " + formatColors(duelskills, 20000),
                 // Each line shows on its own: Bordic sends the current winstreak but not the best.
+                // A current winstreak of 0 is real; -1 means the winstreak API is off.
                 duelscws != -1 ? "Current Winstreak: " + duelscws : null,
-                duelsbws != -1 ? "Best Winstreak: " + duelsbws : null,
+                // A best winstreak of 0 means the winstreak API is off, not a real record.
+                duelsbws > 0 ? "Best Winstreak: " + duelsbws : null,
                 "§9------------------------------------------"
         );
     }

@@ -40,6 +40,42 @@ public class StatsLookupTest {
     }
 
     @Test
+    public void bordicNullFieldsReadAsMissing() {
+        // Shape of Bordic's answer for iAT3: fields without a value are JSON null.
+        JsonObject bordic = new JsonParser().parse(
+                "{\"success\":true,\"player\":{\"displayname\":\"iAT3\",\"newPackageRank\":\"MVP_PLUS\","
+                        + "\"packageRank\":null,\"monthlyPackageRank\":\"NONE\",\"rank\":null,"
+                        + "\"rankPlusColor\":\"BLACK\",\"monthlyRankColor\":\"AQUA\",\"networkExp\":111440866,"
+                        + "\"stats\":{\"Bedwars\":{\"final_kills_bedwars\":12283,\"final_deaths_bedwars\":1441,"
+                        + "\"winstreak\":null},\"Duels\":{\"kills\":21923,\"deaths\":5214,\"wins\":23289,"
+                        + "\"losses\":5418,\"current_winstreak\":null}},"
+                        + "\"achievements\":{\"bedwars_level\":647}}}").getAsJsonObject();
+        StatsLookup.Snapshot snapshot = StatsLookup.snapshot(
+                new PlayerDataCache.Entry(bordic, StatsProviderUtils.Provider.BORDIC, new JsonObject()));
+        assertEquals("iAT3", snapshot.profile().getDisplayName());
+        assertEquals("§b[MVP§0+§b]", snapshot.profile().getRank());
+        assertEquals(647, snapshot.bedwars().getBedwarsStar());
+        assertEquals(8.52, snapshot.bedwars().getBedwarsFKDR(), 0.0);
+        assertEquals(-1, snapshot.bedwars().getBedwarsWinStreak());
+        assertEquals(-1, snapshot.duels().getDuelsCWS());
+        assertEquals(4.2, snapshot.duels().getDuelsKDR(), 0.0);
+    }
+
+    @Test
+    public void realZeroWinstreakAndBestOverallWinstreakAreRead() {
+        // gamerboy80's Duels fields from Abyss, with the winstreak API on.
+        JsonObject abyss = new JsonParser().parse(
+                "{\"player\":{\"displayname\":\"gamerboy80\",\"achievements\":{\"bedwars_level\":1},"
+                        + "\"stats\":{\"Bedwars\":{\"winstreak\":0},\"Duels\":{\"deaths\":1,"
+                        + "\"current_winstreak\":0,\"best_overall_winstreak\":47}}}}").getAsJsonObject();
+        StatsLookup.Snapshot snapshot = StatsLookup.snapshot(
+                new PlayerDataCache.Entry(abyss, StatsProviderUtils.Provider.ABYSS, new JsonObject()));
+        assertEquals(0, snapshot.bedwars().getBedwarsWinStreak());
+        assertEquals(0, snapshot.duels().getDuelsCWS());
+        assertEquals(47, snapshot.duels().getDuelsBWS());
+    }
+
+    @Test
     public void playerWithoutHypixelStatsHasNoDisplayName() {
         JsonObject nobody = new JsonParser().parse("{\"player\":null}").getAsJsonObject();
 

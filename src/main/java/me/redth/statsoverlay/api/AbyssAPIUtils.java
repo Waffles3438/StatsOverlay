@@ -2,6 +2,7 @@ package me.redth.statsoverlay.api;
 
 import me.redth.statsoverlay.util.ClientTasks;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import me.redth.statsoverlay.command.DuelsStatsCommand;
@@ -195,47 +196,48 @@ public class AbyssAPIUtils {
             );
         }
 
-        String tag = guildObject.has("tag")
-                ? guildObject.get("tag").getAsString()
-                : null;
+        String tag = string(guildObject, "tag");
         
-        String tagColor = guildObject.has("tagColor")
-                ? guildObject.get("tagColor").getAsString()
-                : null;
+        String tagColor = string(guildObject, "tagColor");
 
-        String displayName = profile.has("displayname")
-                ? profile.get("displayname").getAsString()
-                : null;
+        String displayName = string(profile, "displayname");
 
-        String newPackageRank = profile.has("newPackageRank")
-                ? profile.get("newPackageRank").getAsString()
-                : null;
+        String newPackageRank = string(profile, "newPackageRank");
 
-        String rankPlusColor = profile.has("rankPlusColor")
-                ? profile.get("rankPlusColor").getAsString()
-                : null;
+        String rankPlusColor = string(profile, "rankPlusColor");
 
-        String monthlyPackageRank = profile.has("monthlyPackageRank")
-                ? profile.get("monthlyPackageRank").getAsString()
-                : null;
+        String monthlyPackageRank = string(profile, "monthlyPackageRank");
 
-        String monthlyRankColor = profile.has("monthlyRankColor")
-                ? profile.get("monthlyRankColor").getAsString()
-                : null;
+        String monthlyRankColor = string(profile, "monthlyRankColor");
 
-        String rank = profile.has("rank")
-                ? profile.get("rank").getAsString()
-                : null;
+        String rank = string(profile, "rank");
 
-        String prefix = profile.has("prefix")
-                ? profile.get("prefix").getAsString()
-                : null;
+        String prefix = string(profile, "prefix");
 
         return new PlayerProfile(
                 displayName,
                 formatRank(displayName, newPackageRank, rankPlusColor, monthlyPackageRank, monthlyRankColor, rank, prefix),
                 formatGuildTag(tag, tagColor)
         );
+    }
+
+    /**
+     * Returns the field, or null when it is missing or JSON null. Bordic sends
+     * fields it has no value for as null (e.g. "rank":null, "winstreak":null).
+     */
+    private static JsonElement value(JsonObject object, String key) {
+        JsonElement element = object.get(key);
+        return element == null || element.isJsonNull() ? null : element;
+    }
+
+    private static String string(JsonObject object, String key) {
+        JsonElement element = value(object, key);
+        return element == null ? null : element.getAsString();
+    }
+
+    private static int integer(JsonObject object, String key, int fallback) {
+        JsonElement element = value(object, key);
+        return element == null ? fallback : element.getAsInt();
     }
 
     public static String formatGuildTag(String tag, String tagColor) {
@@ -368,24 +370,12 @@ public class AbyssAPIUtils {
         }
 
         assert duelsStats != null;
-        int wins = duelsStats.has("wins")
-                ? duelsStats.get("wins").getAsInt()
-                : 0;
-        int losses = duelsStats.has("losses")
-                ? duelsStats.get("losses").getAsInt()
-                : 0;
-        int kills = duelsStats.has("kills")
-                ? duelsStats.get("kills").getAsInt()
-                : 0;
-        int deaths = duelsStats.has("deaths")
-                ? duelsStats.get("deaths").getAsInt()
-                : 0;
-        int current_winstreak = duelsStats.has("current_winstreak")
-                ? duelsStats.get("current_winstreak").getAsInt()
-                : -1;
-        int best_winstreak = duelsStats.has("best_winstreak")
-                ? duelsStats.get("best_winstreak").getAsInt()
-                : -1;
+        int wins = integer(duelsStats, "wins", 0);
+        int losses = integer(duelsStats, "losses", 0);
+        int kills = integer(duelsStats, "kills", 0);
+        int deaths = integer(duelsStats, "deaths", 0);
+        int current_winstreak = integer(duelsStats, "current_winstreak", -1);
+        int best_winstreak = integer(duelsStats, "best_overall_winstreak", -1);
         double wlr = (losses == 0)
                 ? wins
                 : (double) wins/losses;
@@ -394,8 +384,9 @@ public class AbyssAPIUtils {
                 : (double) kills/deaths;
         wlr = (double) Math.round(wlr * 100) / 100;
         kdr = (double) Math.round(kdr * 100) / 100;
-        double level = profile.has("networkExp")
-                ? (double) Math.round(getExactLevel(profile.get("networkExp").getAsDouble()) * 100) / 100
+        JsonElement networkExp = value(profile, "networkExp");
+        double level = networkExp != null
+                ? (double) Math.round(getExactLevel(networkExp.getAsDouble()) * 100) / 100
                 : 0;
 
         String stringLevel = DuelsStatsCommand.levelColor(String.valueOf(level));
@@ -507,38 +498,22 @@ public class AbyssAPIUtils {
         }
 
         assert achievements != null;
-        int stars = achievements.has("bedwars_level")
-                ? achievements.get("bedwars_level").getAsInt()
-                : 0;
+        int stars = integer(achievements, "bedwars_level", 0);
 
         assert bedwarsStats != null;
-        int finalKills = bedwarsStats.has("final_kills_bedwars")
-                ? bedwarsStats.get("final_kills_bedwars").getAsInt()
-                : 0;
-        int finalDeaths = bedwarsStats.has("final_deaths_bedwars")
-                ? bedwarsStats.get("final_deaths_bedwars").getAsInt()
-                : 0;
+        int finalKills = integer(bedwarsStats, "final_kills_bedwars", 0);
+        int finalDeaths = integer(bedwarsStats, "final_deaths_bedwars", 0);
         double fkdr = (finalDeaths == 0)
                 ? finalKills
                 : (double) finalKills / finalDeaths;
-        int winstreak = bedwarsStats.has("winstreak")
-                ? bedwarsStats.get("winstreak").getAsInt()
-                : -1;
-        int wins = bedwarsStats.has("wins_bedwars")
-                ? bedwarsStats.get("wins_bedwars").getAsInt()
-                : 0;
-        int losses = bedwarsStats.has("losses_bedwars")
-                ? bedwarsStats.get("losses_bedwars").getAsInt()
-                : 0;
+        int winstreak = integer(bedwarsStats, "winstreak", -1);
+        int wins = integer(bedwarsStats, "wins_bedwars", 0);
+        int losses = integer(bedwarsStats, "losses_bedwars", 0);
         double wlr = (losses ==0)
                 ? wins
                 : (double) wins/losses;
-        int bedsBroken = bedwarsStats.has("beds_broken_bedwars")
-                ? bedwarsStats.get("beds_broken_bedwars").getAsInt()
-                : 0;
-        int bedsLost = bedwarsStats.has("beds_lost_bedwars")
-                ? bedwarsStats.get("beds_lost_bedwars").getAsInt()
-                : 0;
+        int bedsBroken = integer(bedwarsStats, "beds_broken_bedwars", 0);
+        int bedsLost = integer(bedwarsStats, "beds_lost_bedwars", 0);
         double bblr = (bedsLost == 0)
                 ? bedsBroken
                 : (double) bedsBroken/bedsLost;

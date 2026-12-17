@@ -86,12 +86,13 @@ public class ShmeadoAPIUtils {
 
         JsonObject bedwars = sanitizeToJson(extractJsObject(page, BEDWARS_OBJECT));
         if (bedwars != null) {
-            stats.add("Bedwars", copyNumericFields(bedwars));
+            stats.add("Bedwars", dropZeroWinstreaks(copyNumericFields(bedwars), "winstreak"));
         }
 
         JsonObject duels = sanitizeToJson(extractJsObject(page, DUELS_OBJECT));
         if (duels != null) {
-            stats.add("Duels", copyNumericFields(duels));
+            stats.add("Duels", dropZeroWinstreaks(copyNumericFields(duels),
+                    "current_winstreak", "best_overall_winstreak"));
         }
 
         player.add("stats", stats);
@@ -243,6 +244,20 @@ public class ShmeadoAPIUtils {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * Shmeado writes 0 for a winstreak the player hid with the winstreak API
+     * setting, so its 0 can't be told apart from a real 0. Dropping it makes
+     * the parsers read the winstreak as missing.
+     */
+    private static JsonObject dropZeroWinstreaks(JsonObject stats, String... keys) {
+        for (String key : keys) {
+            if (stats.has(key) && stats.get(key).getAsDouble() == 0) {
+                stats.remove(key);
+            }
+        }
+        return stats;
     }
 
     private static JsonObject copyNumericFields(JsonObject source) {
