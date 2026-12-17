@@ -79,17 +79,17 @@ public final class Denicker {
         }
         GameProfile profile = info.getProfile();
         if (!SkinDenick.isNicked(profile)) {
-            ClientTasks.chat(PREFIX + "§7" + profile.getName() + " isn't nicked.");
+            ClientTasks.chat(PREFIX + "§f" + profile.getName() + " isn't nicked.");
             return;
         }
         String real = SkinDenick.realName(profile, NickSkins::isNickSkin);
         if (real == null) {
-            ClientTasks.chat(PREFIX + "§7" + profile.getName() + " uses a Hypixel nick skin, so their skin doesn't reveal them.");
+            ClientTasks.chat(PREFIX + "§f" + profile.getName() + " uses a Hypixel nick skin, so their skin doesn't reveal them.");
             return;
         }
         if (real.equalsIgnoreCase(realName(profile.getName()))) {
             // Already announced; repeat it because it was asked for.
-            ClientTasks.chat(PREFIX + "§c" + profile.getName() + " §7is §a" + real + " §7(skin)");
+            ClientTasks.chat(PREFIX + "§c" + profile.getName() + " §fis §a" + real + " §f(skin)");
             return;
         }
         resolve(profile.getName(), real, "skin");
@@ -134,10 +134,10 @@ public final class Denicker {
                 // are still needed to resolve the nick.
                 Counter other = counted.counter() == Counter.FINALS ? Counter.BEDS : Counter.FINALS;
                 List<Candidate> closest = NumberDenick.closestFirst(candidates, maxResults());
-                String subject = "§c" + nick + "§7's " + counted.counter().label() + " #" + counted.number();
+                String subject = "§c" + nick + "§f's " + counted.counter().label() + " #" + counted.number();
                 ClientTasks.chat(PREFIX + (closest.isEmpty()
-                        ? "§7No players near " + subject + "."
-                        : "§7Players near " + subject + ": " + formatClosest(closest) + " §8(a " + other.label() + " would confirm)"));
+                        ? "§fNo players near " + subject + "."
+                        : "§fPlayers near " + subject + ": " + formatClosest(closest) + " §8(a " + other.label() + " would confirm)"));
             }
         }, () -> state.setInFlight(counted.counter(), false));
     }
@@ -153,18 +153,18 @@ public final class Denicker {
         query(counter, value, apiKey, candidates -> {
             List<Candidate> closest = NumberDenick.closestFirst(candidates, max);
             if (closest.isEmpty()) {
-                ClientTasks.chat(PREFIX + "§7No players near " + counter.label() + " #" + value + ".");
+                ClientTasks.chat(PREFIX + "§fNo players near " + counter.label() + " #" + value + ".");
                 return;
             }
-            ClientTasks.chat(PREFIX + "§7Players near " + counter.label() + " #" + value + ": " + formatClosest(closest));
+            ClientTasks.chat(PREFIX + "§fPlayers near " + counter.label() + " #" + value + ": " + formatClosest(closest));
         }, () -> { });
     }
 
     /** Exact matches in green, others in yellow with their distance. */
     private static String formatClosest(List<Candidate> closest) {
         return closest.stream()
-                .map(c -> (c.distance() == 0 ? "§a" : "§e") + c.name() + (c.distance() == 0 ? "" : " §7(±" + c.distance() + ")"))
-                .collect(Collectors.joining("§7, "));
+                .map(c -> (c.distance() == 0 ? "§a" : "§e") + c.name() + (c.distance() == 0 ? "" : " §f(±" + c.distance() + ")"))
+                .collect(Collectors.joining("§f, "));
     }
 
     private void announce(String nick, Progress state) {
@@ -173,18 +173,18 @@ public final class Denicker {
         if (result.exact() != null) {
             resolve(nick, result.exact(), evidence);
         } else if (!result.close().isEmpty()) {
-            ClientTasks.chat(PREFIX + "§7Close matches for §c" + nick + " §7(" + evidence + "): " + result.close().stream()
-                    .map(m -> "§e" + m.name() + " §7(finals ±" + m.finalsDistance() + ", beds ±" + m.bedsDistance() + ")")
-                    .collect(Collectors.joining("§7, ")));
+            ClientTasks.chat(PREFIX + "§fClose matches for §c" + nick + " §f(" + evidence + "): " + result.close().stream()
+                    .map(m -> "§e" + m.name() + " §f(finals ±" + m.finalsDistance() + ", beds ±" + m.bedsDistance() + ")")
+                    .collect(Collectors.joining("§f, ")));
         } else {
-            ClientTasks.chat(PREFIX + "§7No player matches both counters of §c" + nick + " §7(" + evidence + ").");
+            ClientTasks.chat(PREFIX + "§fNo player matches both counters of §c" + nick + " §f(" + evidence + ").");
         }
     }
 
     private void resolve(String nick, String real, String how) {
         resolved.put(key(nick), real);
         LOGGER.info("Denicked {} as {} ({}).", nick, real, how);
-        ClientTasks.chat(PREFIX + "§c" + nick + " §7is §a" + real + " §7(" + how + ")");
+        ClientTasks.chat(PREFIX + "§c" + nick + " §fis §a" + real + " §f(" + how + ")");
         FetchQueue.INSTANCE.showRealName(nick, real);
     }
 

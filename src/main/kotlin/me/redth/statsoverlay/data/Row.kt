@@ -83,7 +83,7 @@ class Loaded(
         Column.NAME -> when (realName) {
             null -> getFormattedName()
             // A denicked player: the nick keeps its team color, followed by the real name.
-            else -> ColoredText(getFormattedName().text + " §7($realName)", alignment = Alignment.LEFT)
+            else -> ColoredText(getFormattedName().text + " §f($realName)", alignment = Alignment.LEFT)
         }
         else -> map[column] ?: ColoredText.UNKNOWN
     }
