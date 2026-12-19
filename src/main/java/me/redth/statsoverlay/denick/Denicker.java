@@ -31,7 +31,6 @@ public final class Denicker {
     public static final Denicker INSTANCE = new Denicker();
 
     private static final Logger LOGGER = LogManager.getLogger("StatsOverlay");
-    private static final String PREFIX = "§9[Denick] §r";
 
     /** Lower-case nick to real name. Kept across games so each nick is announced once. */
     private final Cache<String, String> resolved = CacheBuilder.newBuilder()
@@ -74,22 +73,22 @@ public final class Denicker {
     public void denickNow(String name) {
         PlayerInfo info = findOnline(name);
         if (info == null) {
-            ClientTasks.chat(PREFIX + "§c" + name + " isn't in the tab list.");
+            ClientTasks.chat("§c" + name + " isn't in the tab list.");
             return;
         }
         GameProfile profile = info.getProfile();
         if (!SkinDenick.isNicked(profile)) {
-            ClientTasks.chat(PREFIX + "§f" + profile.getName() + " isn't nicked.");
+            ClientTasks.chat("§f" + profile.getName() + " isn't nicked.");
             return;
         }
         String real = SkinDenick.realName(profile, NickSkins::isNickSkin);
         if (real == null) {
-            ClientTasks.chat(PREFIX + "§f" + profile.getName() + " uses a Hypixel nick skin, so their skin doesn't reveal them.");
+            ClientTasks.chat("§f" + profile.getName() + " uses a Hypixel nick skin, so their skin doesn't reveal them.");
             return;
         }
         if (real.equalsIgnoreCase(realName(profile.getName()))) {
             // Already announced; repeat it because it was asked for.
-            ClientTasks.chat(PREFIX + "§c" + profile.getName() + " §fis §a" + real + " §f(skin)");
+            ClientTasks.chat("§c" + profile.getName() + " §fis §a" + real + " §f(skin)");
             return;
         }
         resolve(profile.getName(), real, "skin");
@@ -135,7 +134,7 @@ public final class Denicker {
                 Counter other = counted.counter() == Counter.FINALS ? Counter.BEDS : Counter.FINALS;
                 List<Candidate> closest = NumberDenick.closestFirst(candidates, maxResults());
                 String subject = "§c" + nick + "§f's " + counted.counter().label() + " #" + counted.number();
-                ClientTasks.chat(PREFIX + (closest.isEmpty()
+                ClientTasks.chat((closest.isEmpty()
                         ? "§fNo players near " + subject + "."
                         : "§fPlayers near " + subject + ": " + formatClosest(closest) + " §8(a " + other.label() + " would confirm)"));
             }
@@ -146,17 +145,17 @@ public final class Denicker {
     public void lookupNumber(Counter counter, int value) {
         String apiKey = auroraKey();
         if (apiKey == null) {
-            ClientTasks.chat(PREFIX + "§cSet an Aurora API key in StatsOverlay → Denick first.");
+            ClientTasks.chat("§cSet an Aurora API key in StatsOverlay → Denick first.");
             return;
         }
         int max = maxResults();
         query(counter, value, apiKey, candidates -> {
             List<Candidate> closest = NumberDenick.closestFirst(candidates, max);
             if (closest.isEmpty()) {
-                ClientTasks.chat(PREFIX + "§fNo players near " + counter.label() + " #" + value + ".");
+                ClientTasks.chat("§fNo players near " + counter.label() + " #" + value + ".");
                 return;
             }
-            ClientTasks.chat(PREFIX + "§fPlayers near " + counter.label() + " #" + value + ": " + formatClosest(closest));
+            ClientTasks.chat("§fPlayers near " + counter.label() + " #" + value + ": " + formatClosest(closest));
         }, () -> { });
     }
 
@@ -173,18 +172,18 @@ public final class Denicker {
         if (result.exact() != null) {
             resolve(nick, result.exact(), evidence);
         } else if (!result.close().isEmpty()) {
-            ClientTasks.chat(PREFIX + "§fClose matches for §c" + nick + " §f(" + evidence + "): " + result.close().stream()
+            ClientTasks.chat("§fClose matches for §c" + nick + " §f(" + evidence + "): " + result.close().stream()
                     .map(m -> "§e" + m.name() + " §f(finals ±" + m.finalsDistance() + ", beds ±" + m.bedsDistance() + ")")
                     .collect(Collectors.joining("§f, ")));
         } else {
-            ClientTasks.chat(PREFIX + "§fNo player matches both counters of §c" + nick + " §f(" + evidence + ").");
+            ClientTasks.chat("§fNo player matches both counters of §c" + nick + " §f(" + evidence + ").");
         }
     }
 
     private void resolve(String nick, String real, String how) {
         resolved.put(key(nick), real);
         LOGGER.info("Denicked {} as {} ({}).", nick, real, how);
-        ClientTasks.chat(PREFIX + "§c" + nick + " §fis §a" + real + " §f(" + how + ")");
+        ClientTasks.chat("§c" + nick + " §fis §a" + real + " §f(" + how + ")");
         FetchQueue.INSTANCE.showRealName(nick, real);
     }
 
@@ -202,7 +201,7 @@ public final class Denicker {
                 });
             } catch (IOException e) {
                 LOGGER.warn("Aurora {} lookup failed: {}", counter.label(), e.toString());
-                ClientTasks.chat(PREFIX + "§cAurora " + counter.label() + " lookup failed: " + e.getMessage());
+                ClientTasks.chat("§cAurora " + counter.label() + " lookup failed: " + e.getMessage());
                 client.executeTask(() -> {
                     onFailure.run();
                     return null;

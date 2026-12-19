@@ -22,7 +22,7 @@ public final class DenickCommand {
     public static void register() {
         CommandManager.INSTANCE.register(CommandManager.literal("dn")
                 .executes(context -> {
-                    ClientTasks.chat("§9[Denick] §fUsage: /dn <username>, /dn fk <final kills>, /dn bb <beds broken>");
+                    ClientTasks.chat("§fUsage: /dn <username>, /dn fk <final kills>, /dn bb <beds broken>");
                     return 1;
                 })
                 // Brigadier prefers a matching literal, so "/dn fk 120" never reaches the username branch.
