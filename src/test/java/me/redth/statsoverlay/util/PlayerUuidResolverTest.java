@@ -108,6 +108,12 @@ public class PlayerUuidResolverTest {
     }
 
     @Test
+    public void replayProfileNamesMatchWithoutTheirFormattingCodes() {
+        assertEquals(LOCAL_UUID.toString(), resolver.resolveUuid("U5DT", new GameProfile(LOCAL_UUID, "U5DT\u00a7r")));
+        assertEquals(0, requests.get());
+    }
+
+    @Test
     public void localProfileOverridesAnOlderCachedMapping() {
         resolver.resolveUuid("Player", null);
         assertEquals(LOCAL_UUID.toString(), resolver.resolveUuid("Player", new GameProfile(LOCAL_UUID, "Player")));

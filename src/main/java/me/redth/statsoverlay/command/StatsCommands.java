@@ -5,6 +5,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.PlayerInfo;
+import net.minecraft.text.Formatting;
 import org.polyfrost.oneconfig.api.commands.v1.CommandManager;
 
 import java.util.concurrent.CompletableFuture;
@@ -37,7 +38,8 @@ public final class StatsCommands {
         if (client.world != null && network != null) {
             String prefix = builder.getRemaining();
             for (PlayerInfo info : network.getOnlinePlayers()) {
-                String name = info.getProfile().getName();
+                // Replay tab lists name players like "U5DT§r"; the chat box would keep the "r".
+                String name = Formatting.strip(info.getProfile().getName());
                 if (name != null && name.regionMatches(true, 0, prefix, 0, prefix.length())) builder.suggest(name);
             }
         }

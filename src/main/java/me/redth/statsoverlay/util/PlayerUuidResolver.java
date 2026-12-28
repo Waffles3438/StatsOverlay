@@ -9,6 +9,7 @@ import me.redth.statsoverlay.api.MojangAPIUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.network.PlayerInfo;
+import net.minecraft.text.Formatting;
 
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -101,7 +102,8 @@ public final class PlayerUuidResolver {
 
     private static boolean matches(GameProfile profile, String username) {
         return profile != null
-                && username.equalsIgnoreCase(profile.getName())
+                // Replay tab lists add formatting codes to names, as in "U5DT§r".
+                && username.equalsIgnoreCase(Formatting.strip(profile.getName()))
                 && profile.getId() != null
                 // Account UUIDs are version 4; NPC/offline UUIDs need a real lookup.
                 && profile.getId().version() == 4;

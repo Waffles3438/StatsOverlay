@@ -11,6 +11,7 @@ import me.redth.statsoverlay.util.ClientTasks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.text.Formatting;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -226,7 +227,8 @@ public final class Denicker {
 
     private static PlayerInfo findOnline(String name) {
         for (PlayerInfo info : onlinePlayers()) {
-            if (name.equalsIgnoreCase(info.getProfile().getName())) {
+            // Replay tab lists add formatting codes to names, as in "U5DT§r".
+            if (name.equalsIgnoreCase(Formatting.strip(info.getProfile().getName()))) {
                 return info;
             }
         }
