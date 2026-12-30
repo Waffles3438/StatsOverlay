@@ -15,7 +15,7 @@ Use an Ornithe **generation 2** Minecraft 1.8.9 installation with **Java 25 or n
 - [Ornithe Standard Libraries 0.21.1 or newer](https://modrinth.com/mod/osl)
 - Pylon 0.2.4 or newer (required by OneConfig's Ornithe platform)
 
-Put `StatsOverlay-1.8.9-ornithe-0.4.0.jar` in the instance's `mods` folder. This release uses Ornithe; remove the previous Forge StatsOverlay JAR from the instance.
+Put `StatsOverlay-1.8.9-ornithe-1.0.0.jar` in the instance's `mods` folder. This release uses Ornithe; remove the previous Forge StatsOverlay JAR from the instance.
 
 Open the OneConfig menu to configure StatsOverlay. Set your Hypixel API key in the API tab, or disable "Use Hypixel API" to use Ursa Minor. Hold **Tab** to show the overlay; enable "Toggle keybind" for toggle mode. Bedwars is the default location filter, and "Show on any server" removes it.
 
@@ -55,7 +55,7 @@ Set `JAVA_HOME` to a **JDK 25** installation, then run:
 .\gradlew.bat build
 ```
 
-On Linux or macOS, use `./gradlew build`. The distributable JAR is written to `build/libs/StatsOverlay-1.8.9-ornithe-0.4.0.jar`; the `-sources.jar` is for development.
+On Linux or macOS, use `./gradlew build`. The distributable JAR is written to `build/libs/StatsOverlay-1.8.9-ornithe-1.0.0.jar`; the `-sources.jar` is for development.
 
 `./gradlew runClient` launches a development client with OneConfig, PolyCompose, OSL, Pylon, and Kotlin on the runtime classpath. Development clients need an authenticated Minecraft session to access Hypixel and Ursa Minor.
 
