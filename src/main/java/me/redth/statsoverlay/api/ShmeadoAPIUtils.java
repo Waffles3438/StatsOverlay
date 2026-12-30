@@ -23,7 +23,6 @@ public class ShmeadoAPIUtils {
     private static final Pattern DOT_NUMBER = Pattern.compile("(?<![.\\w])\\.(\\d+)");
     private static final Pattern INVALID_NAME_OR_UUID_PATTERN =
             Pattern.compile("Invalid\\s+Name\\s*/\\s*UUID", Pattern.CASE_INSENSITIVE);
-    private static final String NO_HYPIXEL_PLAYER_JSON = "{\"player\":null}";
 
     public static String fetchPlayerStatsJson(String username) {
         String page = AbyssAPIUtils.fetchPlayerData(
@@ -54,7 +53,8 @@ public class ShmeadoAPIUtils {
         }
 
         if (INVALID_NAME_OR_UUID_PATTERN.matcher(page).find()) {
-            return NO_HYPIXEL_PLAYER_JSON;
+            // Shmeado sometimes says this about real players, so it counts as a failed step, not "no stats".
+            return "";
         }
 
         JsonObject player = new JsonObject();

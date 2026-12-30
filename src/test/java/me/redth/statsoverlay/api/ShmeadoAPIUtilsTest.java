@@ -38,6 +38,13 @@ public class ShmeadoAPIUtilsTest {
         assertEquals(47, AbyssAPIUtils.parseDuelsPlayerData(shown).getDuelsBWS());
     }
 
+    @Test
+    public void invalidNamePageCountsAsAFailedStep() {
+        // Shmeado has answered this for gamerboy80, who has stats.
+        String page = "<title>Player Stats | Shmeado</title><p>Invalid Name/UUID</p>";
+        assertEquals("", ShmeadoAPIUtils.parsePlayerStatsPage("gamerboy80", page));
+    }
+
     private static JsonObject statsPage(String bedwars, String duels) {
         String page = "<title>Player's Stats | Shmeado</title>bedwars_level:647,"
                 + "bedwars:{" + bedwars + "},duels:{" + duels + "}";

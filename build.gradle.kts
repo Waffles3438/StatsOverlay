@@ -45,7 +45,7 @@ dependencies {
     compileOnly("net.hypixel:mod-api:1.0.2")
     developmentMods("maven.modrinth:oneconfig:wYYvjhhv") { isTransitive = false } // 1.9.2
     developmentMods("maven.modrinth:polycompose:eeeyPLqM") { isTransitive = false } // 3.0.3
-    modImplementation("pl.tomgirl:pylon:0.1.7")
+    modImplementation("pl.tomgirl:pylon:0.2.4")
 
     implementation("com.github.ben-manes.caffeine:caffeine:2.9.3")
     include("com.github.ben-manes.caffeine:caffeine:2.9.3")

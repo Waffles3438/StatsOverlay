@@ -1,6 +1,6 @@
 # StatsOverlay
 
-A configurable Hypixel Bedwars stats overlay for **Ornithe 1.8.9**, using **OneConfig 1.4.2**.
+A configurable Hypixel Bedwars stats overlay for **Ornithe 1.8.9**, using **OneConfig 1.9.2**.
 
 ![Overlay](./images/overlay.png)
 ![Settings](./images/settings.png)
@@ -9,11 +9,11 @@ A configurable Hypixel Bedwars stats overlay for **Ornithe 1.8.9**, using **OneC
 
 Use an Ornithe **generation 2** Minecraft 1.8.9 installation with **Java 25 or newer** and Fabric Loader **0.19.5 or newer**. Install the following Ornithe-compatible mods and their required dependencies:
 
-- [OneConfig 1.4.2](https://modrinth.com/mod/oneconfig/version/zOz05Fjk)
-- [Compose Multiplatform 1.0.6](https://modrinth.com/mod/compose-multiplatform/version/aQmt5aNV)
+- [OneConfig 1.9.2 or newer](https://modrinth.com/mod/oneconfig/version/wYYvjhhv)
+- [PolyCompose 3.0.3 or newer](https://modrinth.com/mod/polycompose/version/eeeyPLqM). Remove Compose Multiplatform if you have it; PolyCompose does not load alongside it.
 - [Fabric Language Kotlin 1.14.1+kotlin.2.4.20 or newer](https://modrinth.com/mod/fabric-language-kotlin)
 - [Ornithe Standard Libraries 0.21.1 or newer](https://modrinth.com/mod/osl)
-- Pylon 0.1.7 or newer (required by OneConfig's Ornithe platform)
+- Pylon 0.2.4 or newer (required by OneConfig's Ornithe platform)
 
 Put `StatsOverlay-1.8.9-ornithe-0.4.0.jar` in the instance's `mods` folder. This release uses Ornithe; remove the previous Forge StatsOverlay JAR from the instance.
 
@@ -57,6 +57,6 @@ Set `JAVA_HOME` to a **JDK 25** installation, then run:
 
 On Linux or macOS, use `./gradlew build`. The distributable JAR is written to `build/libs/StatsOverlay-1.8.9-ornithe-0.4.0.jar`; the `-sources.jar` is for development.
 
-`./gradlew runClient` launches a development client with OneConfig, Compose, OSL, Pylon, and Kotlin on the runtime classpath. Development clients need an authenticated Minecraft session to access Hypixel and Ursa Minor.
+`./gradlew runClient` launches a development client with OneConfig, PolyCompose, OSL, Pylon, and Kotlin on the runtime classpath. Development clients need an authenticated Minecraft session to access Hypixel and Ursa Minor.
 
 The build uses Fabric Loom, Ploceus, and Feather generation 2 mappings. OneConfig's Minecraft-rendered HUD API keeps vanilla font formatting and Bedwars prestige colors. StatsOverlay bundles its Caffeine cache dependency; OneConfig is installed separately.
